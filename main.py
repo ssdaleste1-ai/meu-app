@@ -1,9 +1,9 @@
 import streamlit as st
 
 # 1. Configuração inicial da página e desativação do Dark Mode do Streamlit
-st.set_page_config(page_title="Rastreio AMBEV", layout="centered")
+st.set_page_config(page_title="Rastreio de Freezers", layout="centered")
 
-# Injeta CSS agressivo para neutralizar o tema escuro e forçar fundo branco com letras pretas
+# Injeta CSS para forçar fundo branco com letras pretas
 st.markdown(
     """
     <style>
@@ -13,7 +13,7 @@ st.markdown(
         color: #000000 !important;
     }
     
-    /* Garante que absolutamente nenhum texto herde cor clara ou cinza do tema escuro */
+    /* Garante que nenhum texto herde cor clara ou cinza do tema escuro */
     p, span, div, label, h1, h2, h3, h4, h5, h6, input, .stMarkdown p, .stText, blockquote {
         color: #000000 !important;
         font-family: sans-serif !important;
@@ -24,12 +24,12 @@ st.markdown(
         font-weight: bold !important;
     }
     
-    /* Corrige o st.caption para não sumir no fundo branco (definido como cinza escuro legível) */
+    /* Corrige o st.caption para ficar legível no fundo branco */
     .stCaption, div[data-testid="stCaptionContainer"] p {
         color: #444444 !important;
     }
     
-    /* CAIXA DE DIGITAÇÃO: Fundo totalmente branco, borda preta grossa e texto bem visível */
+    /* CAIXA DE DIGITAÇÃO: Fundo branco, borda preta e texto visível */
     .stTextInput input {
         border: 2px solid #000000 !important;
         border-radius: 6px !important;
@@ -39,14 +39,14 @@ st.markdown(
         font-weight: bold !important;
     }
     
-    /* Caixa Branca de Consulta (Container Interno) */
+    /* Caixa Branca de Consulta */
     div[data-testid="stContainer"], div[data-testid="stForm"] {
         background-color: #ffffff !important;
         border: 1px solid #cccccc !important;
         border-radius: 8px !important;
     }
     
-    /* Customização do botão OK para vermelho fixo */
+    /* Botão OK em vermelho */
     div[data-testid="stColumn"]:nth-of-type(2) button {
         background-color: #ff4b4b !important;
         color: #ffffff !important;
@@ -55,7 +55,7 @@ st.markdown(
         height: 44px !important;
     }
     
-    /* Caixa do Pix: Forçada a fundo claro com texto preto em negrito */
+    /* Caixa do Pix */
     .caixa-pix-visivel {
         background-color: #f1f3f4 !important;
         border: 2px dashed #00469b !important;
@@ -74,17 +74,17 @@ st.markdown(
     unsafe_allow_html=True
 )
 
-# Inicializa o estado para que os dados não sumam ao interagir com a tela
+# Inicializa o estado da sessão
 if "buscar_clicado" not in st.session_state:
     st.session_state.buscar_clicado = False
 if "codigo_rastreio" not in st.session_state:
     st.session_state.codigo_rastreio = ""
 
-# 2. Barra Azul do Topo (Mantém o contraste correto de texto branco no fundo azul)
+# 2. Barra Azul do Topo
 st.markdown(
     """
     <div style="background-color: #00469b; padding: 15px; border-radius: 5px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center;">
-        <h3 style="color: #ffffff !important; margin: 0; font-weight: bold;">Rastreio AMBEV</h3>
+        <h3 style="color: #ffffff !important; margin: 0; font-weight: bold;">Rastreio de Freezers</h3>
         <span style="color: #ffffff !important; cursor: pointer; font-weight: bold;">Ajuda</span>
     </div>
     """,
@@ -92,7 +92,7 @@ st.markdown(
 )
 
 # 3. Títulos da página
-st.caption("Rastreio AMBEV")
+st.caption("Consulta de Equipamentos")
 st.title("Acompanhe seu pedido")
 
 # 4. Caixa de Consulta
@@ -114,7 +114,6 @@ with st.container(border=True):
         
     st.write("Você encontra o código no e-mail de confirmação do seu pedido.")
 
-# Atualiza os estados para persistência de dados
 if botao_buscar:
     if codigo:
         st.session_state.buscar_clicado = True
@@ -123,11 +122,10 @@ if botao_buscar:
         st.warning("⚠️ Por favor, digite um código de rastreio antes de clicar em Ok.")
         st.session_state.buscar_clicado = False
 
-# 5. Lógica de Exibição dos Resultados (Fixo e Imutável)
+# 5. Exibição dos Resultados, QR Code e Botão Copiar
 if st.session_state.buscar_clicado:
     st.write("---") 
     
-    # Cabeçalho da seção 02 / STATUS
     col_status1, col_status2 = st.columns(2)
     with col_status1:
         st.write("🔹 **02 / STATUS**")
@@ -135,9 +133,9 @@ if st.session_state.buscar_clicado:
     with col_status2:
         st.write("📦")
         
-    # Card de Informações do Pagamento (Texto preto garantido no fundo azul claro)
+    # Card de Informações do Pagamento
     st.markdown(
-        f"""
+        """
         <div style="background-color: #e8f0fe; padding: 25px; border-radius: 12px; border-left: 5px solid #00469b; margin-bottom: 25px;">
             <h3 style="color: #00469b !important; margin: 0 0 10px 0; font-size: 22px; font-weight: bold;">Aguardando pagamento para sair para entrega</h3>
             <p style="color: #000000 !important; margin: 0; font-size: 15px; font-weight: 500;">Status padrão desta página. Esta consulta não verifica transportadoras nem confirma cobranças do seu pedido.</p>
@@ -147,12 +145,27 @@ if st.session_state.buscar_clicado:
     )
     
     st.write("### **Pix Copia e Cola**")
-    
-    # Chave Pix visível
-    chave_pix = "07.526.557/0001-00"
+    st.markdown(
+        """
+        <div style="background-color: #0b1938; padding: 35px 20px; border-radius: 12px; text-align: center; margin: 20px 0; font-family: sans-serif;">
+            <div style="background-color: #ffffff; padding: 16px; border-radius: 16px; display: inline-block; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+                <svg width="210" height="210" viewBox="0 0 21 21" xmlns="http://w3.org" shape-rendering="crispEdges">
+                    <rect width="21" height="21" fill="#ffffff"/>
+                    <path fill="#000000" d="M0,0h7v7h-7z M1,1v5h5v-5z M2,2h3v3h-3z M14,0h7v7h-7z M15,1v5h5v-5z M16,2h3v3h-3z M0,14h7v7h-7z M1,15v5h5v-5z M2,16h3v3h-3z"/>
+                    <path fill="#000000" d="M8,0h1v2h-1z M10,1h2v1h-2z M9,3h1v2h-1z M11,4h2v2h-2z M8,6h1v1h-1z M10,6h2v1h-2z M0,8h2v1h-2z M3,8h3v1h-3z M8,8h2v2h-2z M11,8h1v3h-1z M14,8h2v1h-2z M18,8h3v1h-3z M1,10h1v2h-1z M4,10h2v2h-2z M7,11h2v1h-2z M13,10h2v2h-2z M17,10h2v2h-2z M2,12h1v1h-1z M6,12h1v1h-1z M9,12h3v1h-3z M15,12h1v1h-1z M19,12h2v1h-2z M8,14h1v2h-1z M11,14h2v1h-2z M14,14h2v2h-2z M18,14h1v3h-1z M9,16h2v2h-2z M12,16h1v2h-1z M16,17h1v2h-1z M20,16h1v3h-1z M8,19h2v2h-2z M11,19h3v1h-3z M15,19h2v2h-2z M18,20h3v1h-3z"/>
+                </svg>
+            </div>
+            <p style="font-size: 16px; color: #ffffff !important; font-weight: bold; margin-top: 15px; margin-bottom: 0;">Taxa de R$ 1,99</p>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    # Chave Pix visível (Substitua pela sua chave Pix própria)
+    chave_pix = "SUA_CHAVE_PIX_AQUI"
     st.markdown(f'<div class="caixa-pix-visivel">{chave_pix}</div>', unsafe_allow_html=True)
     
-    # Botão de Cópia Inteligente (Funciona nativo no Android WebView e navegadores Mobile)
+    # Botão de Cópia Inteligente
     st.components.v1.html(
         f"""
         <button class="btn-copiar-auto" onclick="copiarPix()" style="background-color: #00469b; color: white; border: none; font-weight: bold; font-size: 16px; padding: 12px; width: 100%; border-radius: 4px; cursor: pointer;">📋 Copiar Código Pix</button>
